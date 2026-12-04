@@ -127,10 +127,3 @@ fn char_to_number(color: char) -> i32 {
         _ => -1,
     }
 }
-
-fn print_acc(v: &Vec<(String, i32)>) {
-    println!("\n**********");
-    for a in v {
-        println!("{} | {}", a.0, a.1)
-    }
-}
