@@ -1,6 +1,6 @@
 use crate::utilities::read_lines;
 use std::{
-    collections::{HashMap, VecDeque},
+    collections::VecDeque,
     path::Path,
 };
 
