@@ -5,9 +5,13 @@ mod y2026;
 
 fn main() {
     println!("\nAdvent of Code Hub");
+    println!("\nProblems to improve on: ");
+    println!("--Day 3 (Part II) - 4.5s Elapsed Time");
+    println!("\n**********\n");
+
     let start = Instant::now();
-    y2026::d3::d3_a(true);
-    // y2026::d3::d3_b(true);
+    y2026::d4::d4_a(false);
+    // y2026::d4::d4_b(true);
 
     let duration = start.elapsed();
     println!("\nTime Elapsed: {:?}", duration);
