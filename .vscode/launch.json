@@ -1,0 +1,44 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug executable 'advent_of_code'",
+            "type": "lldb",
+            "request": "launch",
+            "sourceLanguages": ["rust"],
+            "cargo": {
+                "args": [
+                    "run",
+                    "--bin=advent_of_code"
+                ]
+            },
+            "args": []
+        },
+    
+        {
+            "name": "Debug executable 'advent_of_code'",
+            "type": "lldb",
+            "request": "launch",
+            "sourceLanguages": ["rust"],
+            "cargo": {
+                "args": [
+                    "run",
+                    "--bin=advent_of_code"
+                ]
+            },
+            "args": []
+        },
+        {
+            "name": "Debug unit tests in executable 'advent_of_code'",
+            "type": "lldb",
+            "request": "launch",
+            "sourceLanguages": ["rust"],
+            "cargo": {
+                "args": [
+                    "test",
+                    "--bin=advent_of_code"
+                ]
+            }
+        }
+    ]
+}

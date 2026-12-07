@@ -7,11 +7,12 @@ fn main() {
     println!("\nAdvent of Code Hub");
     println!("\nProblems to improve on: ");
     println!("--Day 3 (Part II) - 4.5s Elapsed Time");
+    println!("--Day 4 (Part II) - 3s Elapsed Time");
     println!("\n**********\n");
 
     let start = Instant::now();
-    y2026::d4::d4_a(false);
-    // y2026::d4::d4_b(true);
+    // y2026::d4::d4_a(true);
+    y2026::d4::d4_b(true);
 
     let duration = start.elapsed();
     println!("\nTime Elapsed: {:?}", duration);

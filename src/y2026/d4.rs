@@ -1,8 +1,8 @@
 use crate::utilities::read_lines;
-use std::path::Path;
+use std::{collections::HashMap, path::Path};
 
-pub fn d3_a(real: bool) {
-    let file_name = if real { "d3_real.txt" } else { "d3_test.txt" };
+pub fn d4_a(real: bool) {
+    let file_name = if real { "d4_real.txt" } else { "d4_test.txt" };
     let file_path: std::path::PathBuf = Path::new("assets/2026").join(file_name);
     let mut barcodes: Vec<Vec<char>> = Vec::new();
 
@@ -20,68 +20,88 @@ pub fn d3_a(real: bool) {
         }
     }
 
-    let sum = 0;
+    let sum: i32 = barcodes.iter().map(get_min_match).sum();
 
-    println!("Day 3 Result (Part I) - {sum}")
+    println!("Day 4 Result (Part I) - {sum}")
 }
 
-pub fn d3_b(real: bool) {
-    // let file_name = if real { "d3_real.txt" } else { "d3_test.txt" };
-    // let file_path = Path::new("assets/2026").join(file_name);
-    // let mut coord_vector: VecDeque<(i32, i32)> = VecDeque::new();
+pub fn d4_b(real: bool) {
+    let file_name = if real { "d4_real.txt" } else { "d4_test.txt" };
+    let file_path: std::path::PathBuf = Path::new("assets/2026").join(file_name);
+    let mut barcodes: Vec<String> = Vec::new();
+    
 
-    // // Parse File
-    // match read_lines(&file_path) {
-    //     Ok(lines) => {
-    //         println!("Success - File Opened.");
-    //         for (y, line) in lines.map_while(Result::ok).enumerate() {
-    //             for (x, c) in line.chars().enumerate() {
-    //                 if c == '#' {
-    //                     coord_vector.push_back((x as i32, y as i32));
-    //                 }
-    //             }
-    //         }
-    //     }
-    //     Err(e) => {
-    //         eprintln!("Failed to open file '{}': {}", file_path.display(), e);
-    //         return;
-    //     }
-    // }
+    // Parse File
+    match read_lines(&file_path) {
+        Ok(lines) => {
+            println!("Success - File Opened.");
+            for line in lines.map_while(Result::ok) {
+                barcodes.push(line);
+            }
+        }
+        Err(e) => {
+            eprintln!("Failed to open file '{}': {}", file_path.display(), e);
+            return;
+        }
+    }
 
-    // let mut count = 0;
-    // while let Some((tx, ty)) = coord_vector.pop_front() {
-    //     let filtered_vector = coord_vector.iter().rev();
+    let giant_barcode: Vec<char> = barcodes.concat().chars().collect();
 
-    //     for &(x, y) in filtered_vector {
-    //         let (oc_1, oc_2) = get_other_corners(&(tx, ty), &(x, y));
+    let sum: i32 = get_min_match(&giant_barcode);
 
-    //         if coord_vector.contains(&oc_1) && coord_vector.contains(&oc_2) {
-    //             count += 1;
-    //             // println!("+")
-    //         }
-    //     }
-    // }
-
-    // println!("Day 3 Result (Part II) - {count}")
+    println!("Day 4 Result (Part II) - {sum}")
 }
 
-fn get_min_match(code: &Vec<char>) {
-    let ones: Vec<i32> = vec![0; 8];
-    let twos = vec![0, 1, 0, 1, 0, 1, 0, 1];
-    let threes = vec![0, 1, 2, 0, 1, 2, 0, 1];
-    let fours = vec![0, 1, 2, 3, 0, 1, 2, 3];
-    let fives = vec![0, 1, 2, 3, 4, 0, 1, 2];
-    let sixes = vec![0, 1, 2, 3, 4, 5, 0, 1];
-    let sevens = vec![0, 1, 2, 3, 4, 5, 6, 0];
-    let eights = vec![0, 1, 2, 3, 4, 5, 6, 7];
+fn get_min_match(code: &Vec<char>) -> i32 {
+    let code_len = code.len();
+    println!("Code Length: {}",code_len);
 
-    let templates = vec![ones, twos, threes, fours, fives, sixes, sevens, eights];
+    // Can be made more efficient putting in the below for loop and building the template on demand.
+    let templates: Vec<Vec<i32>> = (1..code_len+1)
+        .map(|index| make_pattern_vec(&(code_len as i32 +1, (index as i32))))
+        .collect();
 
-    for t in templates {}
+    for (index, t) in templates.iter().enumerate() {
+        // let template: String = t.iter().map(|n| n.to_string()).collect();
+        // println!("Index: {index}...{template} (Length: {code_len}");
 
-    for c in code {}
+        if check_code_by_template(code, t) {
+            let result: i32 = (index as i32) + 1;
+            let c: String = code.iter().collect();
+            // println!("Line Result: {c} -> {result}");
+
+            return result;
+        }
+    }
+    let c: String = code.iter().collect();
+    panic!("Panic! Code failed: {c}");
+    // return -1;
 }
 
-fn check_code_by_template(code: &Vec<char>, t: Vec<i32>) {
-    for (index, c) in code.iter().enumerate() {}
+fn check_code_by_template(code: &Vec<char>, t: &Vec<i32>) -> bool {
+    // let mut new_template: Vec<(char, i32)> = t.iter().map(|a| (&'?', a)).collect();
+    let mut t_hash: HashMap<i32, char> = HashMap::new();
+    let code_length = code.len();
+
+    for index in 0..code_length {
+        let template_value = t[index];
+        let pattern_value = *t_hash.entry(template_value).or_insert('?');
+        let code_value = code[index];
+        if pattern_value == code_value || code_value == '?' {
+            // println!("Pattern: {pattern_value} == {code_value}");
+            continue;
+        } else if pattern_value == '?' {
+            // println!("Pattern: {pattern_value} != {code_value} ----> Question mark Logic");
+            t_hash.entry(template_value).and_modify(|x| *x = code_value);
+        } else {
+            // println!("Pattern: {pattern_value} != {code_value}");
+            return false;
+        }
+    }
+
+    true
+}
+
+fn make_pattern_vec(&(l, pattern_length): &(i32, i32)) -> Vec<i32> {
+    (0..l).map(|index| (index + 1) % pattern_length).collect()
 }
