@@ -29,7 +29,6 @@ pub fn d4_b(real: bool) {
     let file_name = if real { "d4_real.txt" } else { "d4_test.txt" };
     let file_path: std::path::PathBuf = Path::new("assets/2026").join(file_name);
     let mut barcodes: Vec<String> = Vec::new();
-    
 
     // Parse File
     match read_lines(&file_path) {
@@ -54,11 +53,11 @@ pub fn d4_b(real: bool) {
 
 fn get_min_match(code: &Vec<char>) -> i32 {
     let code_len = code.len();
-    println!("Code Length: {}",code_len);
+    println!("Code Length: {}", code_len);
 
     // Can be made more efficient putting in the below for loop and building the template on demand.
-    let templates: Vec<Vec<i32>> = (1..code_len+1)
-        .map(|index| make_pattern_vec(&(code_len as i32 +1, (index as i32))))
+    let templates: Vec<Vec<i32>> = (1..code_len + 1)
+        .map(|index| make_pattern_vec(&(code_len as i32 + 1, (index as i32))))
         .collect();
 
     for (index, t) in templates.iter().enumerate() {

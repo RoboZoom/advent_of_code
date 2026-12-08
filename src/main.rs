@@ -11,8 +11,8 @@ fn main() {
     println!("\n**********\n");
 
     let start = Instant::now();
-    y2026::d5::d5_a(false);
-    // y2026::d5::d5_b(true);
+    y2026::d5::d6_a(true);
+    y2026::d5::d6_b(true);
 
     let duration = start.elapsed();
     println!("\nTime Elapsed: {:?}", duration);

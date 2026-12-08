@@ -90,7 +90,36 @@ pub fn d5_a(real: bool) {
     println!("Day 5 Result (Part I) - {sum}")
 }
 
-pub fn d5_b(real: bool) {}
+pub fn d5_b(real: bool) {
+    let file_name = if real { "d5_real.txt" } else { "d5_test.txt" };
+    let file_path: std::path::PathBuf = Path::new("assets/2026").join(file_name);
+    let mut instrs: Vec<Option<MWOp>> = Vec::new();
+    let mut solution_hash: HashMap<i32, i32> = HashMap::new();
+
+    // Parse File
+    match read_lines(&file_path) {
+        Ok(lines) => {
+            println!("Success - File Opened.");
+            for line in lines.map_while(Result::ok) {
+                instrs = line.split(' ').map(parse_instruction).collect();
+            }
+        }
+        Err(e) => {
+            eprintln!("Failed to open file '{}': {}", file_path.display(), e);
+            return;
+        }
+    }
+
+    let collected_instrs: Vec<MWOp> = instrs
+        .into_iter()
+        .collect::<Option<_>>()
+        .expect("Invalid Instruction");
+
+    get_sol_space_2(&mut solution_hash, 0, 3, &collected_instrs);
+    let sum: i32 = solution_hash.keys().sum();
+
+    println!("Day 5 Result (Part II) - {sum}")
+}
 
 fn parse_instruction(raw: &str) -> Option<MWOp> {
     let inner = raw.strip_prefix('[')?.strip_suffix(']')?;
@@ -99,13 +128,16 @@ fn parse_instruction(raw: &str) -> Option<MWOp> {
     match inner.as_bytes() {
         [d] if d.is_ascii_digit() => Some(MWOp::Append(to_digit(d))),
         [b'*', d] if d.is_ascii_digit() => Some(MWOp::Multiply(to_digit(d))),
-        [b'\\', d] if d.is_ascii_digit() => Some(MWOp::FloorDivide(to_digit(d))),
+        [b'/', d] if d.is_ascii_digit() => Some(MWOp::FloorDivide(to_digit(d))),
         [a, b'-', b'>', b] if a.is_ascii_digit() && b.is_ascii_digit() => {
             Some(MWOp::Replace(to_digit(a), to_digit(b)))
         }
         b"oct" => Some(MWOp::Octal),
-        b"bkspc" => Some(MWOp::Backspace),
-        _ => None,
+        b"bksp" => Some(MWOp::Backspace),
+        _ => {
+            println!("This string failed parsing: {raw}");
+            None
+        }
     }
 }
 
@@ -126,7 +158,32 @@ fn get_sol_space(
 
         if should_iterate {
             h.insert(new_value, next_steps);
-            get_sol_space(h, new_value, next_steps, instrs)
+            if next_steps > 0 {
+                get_sol_space(h, new_value, next_steps, instrs)
+            }
+        }
+    }
+}
+
+fn get_sol_space_2(
+    h: &mut HashMap<i32, i32>,
+    current_value: i32,
+    total_steps: i32,
+    instrs: &Vec<MWOp>,
+) {
+    //Check Repetition
+
+    let filtered_instrs = instrs.iter().filter(|i| is_valid_instr(i, &current_value));
+    let next_steps = total_steps - 1;
+
+    for i in filtered_instrs {
+        let new_value = truncate_apply(i, &current_value);
+        let should_iterate = !h.contains_key(&new_value);
+
+        if should_iterate {
+            h.insert(new_value, next_steps);
+            get_sol_space_2(h, new_value, next_steps, instrs);
+            
         }
     }
 }
@@ -146,6 +203,16 @@ fn is_valid_instr(instr: &MWOp, current_value: &i32) -> bool {
     }
 }
 
+fn truncate_apply(instr: &MWOp, current_value: &i32) -> i32 {
+    let new_value = apply_instr(instr, current_value);
+    if new_value.to_string().len() > 4 {
+        return *current_value;
+    }
+    else {
+        return new_value;
+    }
+}
+
 fn apply_instr(instr: &MWOp, current_value: &i32) -> i32 {
     match instr {
         MWOp::Append(x) => {
@@ -156,7 +223,9 @@ fn apply_instr(instr: &MWOp, current_value: &i32) -> i32 {
                 let app_str = x.to_string();
                 return format!("{val_str}{app_str}")
                     .parse()
-                    .expect("String Concatenation did not return integer!");
+                    .unwrap_or_else(|_e| {
+                    panic!("(Append) - {val_str} -> {app_str} String Concatenation did not return integer!")    
+                    });
             }
         }
         MWOp::Backspace => {
